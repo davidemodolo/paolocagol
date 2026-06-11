@@ -1,0 +1,17 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.idea/
+*.suo
+*.user
+
+# Claude Code
+.claude/
+
+# Logs
+*.log
+
+AGENTS.md
+BRIEF.md

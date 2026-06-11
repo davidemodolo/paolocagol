@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — Paolo Cagol</title>
+  <meta name="description" content="About Paolo Cagol — Concept Artist">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a href="index.html" class="site-logo">Paolo Cagol</a>
+  <nav class="site-nav" id="site-nav">
+    <a href="work.html"   class="nav-link">Work</a>
+    <a href="about.html"  class="nav-link active">About</a>
+    <a href="https://cagolpaolo.artstation.com" class="nav-link" target="_blank" rel="noopener">ArtStation</a>
+    <a href="about.html#contact" class="nav-link">Contact</a>
+    <a href="private.html" class="nav-link nav-private">Portfolio ↗</a>
+  </nav>
+  <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<main class="about-page">
+
+  <div class="about-grid">
+    <div class="about-left">
+      <div class="section-header" style="margin-bottom:2rem">
+        <span class="label">About</span>
+      </div>
+      <h1 class="about-bio-text">
+        Senior Concept Artist focused on cinematic environments,
+        production design, and controlled AI-assisted workflows
+        for preproduction.
+      </h1>
+      <p class="about-body">
+        Working across film, episodic television, and commercial projects
+        for studios and production companies worldwide.
+        <!-- Add more bio text here -->
+      </p>
+    </div>
+
+    <div class="about-photo-wrap">
+      <div class="about-photo">
+        <!-- Replace portrait.jpg with actual photo -->
+        <img src="assets/images/placeholder.svg" alt="Paolo Cagol">
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <section class="contact-section" id="contact">
+    <div class="contact-inner">
+      <div class="section-header">
+        <span class="label">Contact</span>
+      </div>
+
+      <div class="contact-links-grid">
+        <div>
+          <p class="contact-item-label">Email</p>
+          <p class="contact-item-value">
+            <a href="mailto:info@paolocagol.com">info@paolocagol.com</a>
+          </p>
+        </div>
+        <div>
+          <p class="contact-item-label">ArtStation</p>
+          <p class="contact-item-value">
+            <a href="https://cagolpaolo.artstation.com" target="_blank" rel="noopener">cagolpaolo ↗</a>
+          </p>
+        </div>
+        <div>
+          <p class="contact-item-label">LinkedIn</p>
+          <p class="contact-item-value">
+            <!-- Replace with actual URL -->
+            <a href="https://linkedin.com/in/" target="_blank" rel="noopener">Paolo Cagol ↗</a>
+          </p>
+        </div>
+        <div>
+          <p class="contact-item-label">Instagram</p>
+          <p class="contact-item-value">
+            <!-- Replace with actual URL -->
+            <a href="https://instagram.com/" target="_blank" rel="noopener">@paolocagol ↗</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- CONTACT FORM -->
+      <div class="contact-form-wrap">
+        <div class="section-header" style="margin-bottom:1.5rem">
+          <span class="label">Send a message</span>
+        </div>
+
+        <!-- JS fills this in if ?sent=1 or ?error=1 is in the URL -->
+        <div id="form-notice"></div>
+
+        <form class="contact-form" id="contact-form" method="POST" action="contact-send.php" novalidate>
+          <!-- Honeypot -->
+          <div class="field field-honeypot" aria-hidden="true">
+            <label for="website">Website</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="field">
+            <label for="name">Name *</label>
+            <input type="text" id="name" name="name" required autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" required autocomplete="email">
+          </div>
+          <div class="field field-full">
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" name="subject">
+          </div>
+          <div class="field field-full">
+            <label for="message">Message *</label>
+            <textarea id="message" name="message" required></textarea>
+          </div>
+          <button class="btn-submit" type="submit">Send Message</button>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p class="footer-copy">© 2025 Paolo Cagol — All rights reserved</p>
+  <div class="footer-links">
+    <a href="https://cagolpaolo.artstation.com" class="footer-link" target="_blank" rel="noopener">ArtStation</a>
+    <a href="https://instagram.com/" class="footer-link" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://linkedin.com/" class="footer-link" target="_blank" rel="noopener">LinkedIn</a>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+<script src="assets/js/about.js"></script>
+</body>
+</html>
