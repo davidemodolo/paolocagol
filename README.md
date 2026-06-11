@@ -1,17 +1,17 @@
-# Paolo Cagol — Portfolio
+# Paolo Cagol - Portfolio
 
 Personal portfolio website for Paolo Cagol, concept artist.
 
 ## Stack
 
-HTML / CSS / JavaScript — no framework, no build step.  
+HTML / CSS / JavaScript - no framework, no build step.  
 Two PHP files for production (contact form + private portfolio auth).
 
 ## Pages
 
 | File | Description |
 |---|---|
-| `index.html` | Homepage — hero + selected works |
+| `index.html` | Homepage - hero + selected works |
 | `work.html` | Full work grid with category filtering |
 | `about.html` | Bio, contact info, contact form |
 | `project.html` | Single project view (JS-driven via `?id=slug`) |
@@ -21,11 +21,11 @@ Two PHP files for production (contact form + private portfolio auth).
 
 ## Adding projects
 
-Edit `assets/js/projects.js` — each entry is a plain object, fields are documented inline.
+Edit `assets/js/projects.js` - each entry is a plain object, fields are documented inline.
 
 ## Local development
 
-Open with **VS Code Live Server** — no server needed.  
+Open with **VS Code Live Server** - no server needed.  
 Private portfolio dev password: `demo` (change in `assets/js/private.js`).
 
 ## Deploy (Hetzner)

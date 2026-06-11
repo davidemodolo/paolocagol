@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const form    = document.getElementById('contact-form');
 
   if (params.get('sent') === '1' && notice) {
-    notice.innerHTML = '<p class="form-notice success">Message sent — I\'ll get back to you soon.</p>';
+    notice.innerHTML = '<p class="form-notice success">Message sent - I\'ll get back to you soon.</p>';
     if (form) form.style.display = 'none';
   }
 

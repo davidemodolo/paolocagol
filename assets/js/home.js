@@ -47,19 +47,14 @@ document.addEventListener('DOMContentLoaded', () => {
     container.appendChild(card);
   });
 
-  // Trigger reveal for already-in-view items
-  requestAnimationFrame(() => {
-    document.querySelectorAll('.reveal').forEach(el => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight) el.classList.add('visible');
-    });
-  });
+  // Observe the newly created cards - IntersectionObserver fires immediately
+  // for elements already in view, and on scroll for the rest.
+  const obs = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    }),
+    { threshold: 0.08 }
+  );
+  container.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 });
 
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}

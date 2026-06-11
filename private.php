@@ -1,5 +1,5 @@
 <?php
-// Production version of the private portfolio — PHP session auth.
+// Production version of the private portfolio - PHP session auth.
 // Deploy this on Hetzner instead of private.html.
 // Change PRIVATE_PASSWORD before going live.
 
@@ -25,7 +25,7 @@ if (isset($_GET['logout'])) {
 $authenticated = !empty($_SESSION['private_access']);
 $auth_error    = isset($_GET['error']);
 
-// Add private projects here — same shape as projects.js entries
+// Add private projects here - same shape as projects.js entries
 $private_projects = [
   // [
   //   'title'    => 'Client Project',
@@ -40,7 +40,7 @@ $private_projects = [
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Private Portfolio — Paolo Cagol</title>
+  <title>Private Portfolio - Paolo Cagol</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
@@ -112,7 +112,7 @@ $private_projects = [
 <?php endif; ?>
 
 <footer class="site-footer">
-  <p class="footer-copy">© 2025 Paolo Cagol — All rights reserved</p>
+  <p class="footer-copy">© 2025 Paolo Cagol - All rights reserved</p>
 </footer>
 
 <script src="assets/js/main.js"></script>

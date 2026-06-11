@@ -51,10 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateCount(projects.length);
 
   // Filter logic
-  let activeTag = 'all';
-
   function applyFilter(tag) {
-    activeTag = tag;
     let visible = 0;
     grid.querySelectorAll('.work-item').forEach(item => {
       const show = tag === 'all' || item.dataset.tags.includes(tag);
@@ -73,10 +70,3 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}

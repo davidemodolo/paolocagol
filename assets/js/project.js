@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const next = public_[index + 1] || null;
 
   // Page title
-  document.title = `${p.title} — ${document.title}`;
+  document.title = `${p.title} - ${document.title}`;
 
   // Cover image
   const coverImg = document.getElementById('project-cover-img');
@@ -69,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     p.gallery.forEach((src, i) => {
       const div = document.createElement('div');
       div.className = 'gallery-img' + (i === 0 ? ' wide' : '');
-      div.innerHTML = `<img src="${esc(src)}" alt="${esc(p.title)} — image ${i + 1}" loading="lazy">`;
+      div.innerHTML = `<img src="${esc(src)}" alt="${esc(p.title)} - image ${i + 1}" loading="lazy">`;
       galleryEl.appendChild(div);
     });
   } else if (galleryEl) {
@@ -105,10 +105,3 @@ function setText(id, val) {
   if (el) el.textContent = val ?? '';
 }
 
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}

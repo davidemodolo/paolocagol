@@ -1,5 +1,5 @@
 // Dev-only password check using sessionStorage.
-// On Hetzner, private.php handles auth server-side — this file is for Live Server preview only.
+// On Hetzner, private.php handles auth server-side - this file is for Live Server preview only.
 // Change DEV_PASSWORD to whatever you want to use during local development.
 
 const DEV_PASSWORD = 'demo';
@@ -69,8 +69,3 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-function esc(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
