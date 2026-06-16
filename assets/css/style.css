@@ -33,7 +33,7 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
 }
-a { color: inherit; text-decoration: none; }
+a { color: inherit; text-decoration: none; cursor: pointer; }
 img { display: block; width: 100%; height: 100%; object-fit: cover; }
 button { cursor: pointer; border: none; background: none; font: inherit; color: inherit; }
 ul { list-style: none; }
@@ -128,12 +128,12 @@ ul { list-style: none; }
 
 .nav-link {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--text-muted);
-  padding: 0 1.15rem;
-  height: 36px;
+  padding: 0 1.25rem;
+  height: 40px;
   display: flex;
   align-items: center;
   border-right: 1px solid var(--border);
@@ -183,11 +183,49 @@ ul { list-style: none; }
   z-index: 0;
   background: var(--bg2);
 }
-.hero-bg img {
-  width: 100%; height: 100%;
+.hero-bg a {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   object-position: center 30%;
   filter: brightness(0.55) saturate(0.85);
+  transform: translateX(60px);
+  opacity: 0;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.7s ease;
+}
+.hero-slide.active {
+  transform: translateX(0);
+  opacity: 1;
+}
+.hero-slide.exit {
+  transform: translateX(-60px);
+  opacity: 0;
+}
+.hero-progress {
+  position: absolute;
+  bottom: 2rem;
+  right: var(--page-pad);
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  color: rgba(255,255,255,0.5);
+}
+.hero-progress svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+#hero-progress-ring {
+  stroke-dasharray: 94.25;
+  stroke-dashoffset: 94.25;
 }
 .hero-overlay {
   position: absolute;
@@ -636,6 +674,7 @@ ul { list-style: none; }
   min-height: 400px;
   background: var(--bg2);
   overflow: hidden;
+  cursor: pointer;
 }
 .project-hero-img img {
   width: 100%; height: 100%;
@@ -714,12 +753,116 @@ ul { list-style: none; }
   aspect-ratio: 16/9;
   overflow: hidden;
   background: var(--bg2);
+  cursor: pointer;
+}
+.gallery-img img,
+.gallery-video video {
+  transition: transform 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.gallery-img:hover img,
+.gallery-img:hover video {
+  transform: scale(1.04);
 }
 .gallery-img.wide {
   grid-column: span 2;
   aspect-ratio: 21/9;
 }
 .gallery-img img { width: 100%; height: 100%; object-fit: cover; }
+
+.gallery-video {
+  position: relative;
+  cursor: pointer;
+}
+.gallery-video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  color: rgba(255,255,255,0.85);
+  background: rgba(0,0,0,0.25);
+  pointer-events: none;
+  transition: background 0.2s;
+}
+.gallery-video:hover .gallery-play {
+  background: rgba(0,0,0,0.45);
+}
+
+/* ────────────────────────────────────────────────
+   LIGHTBOX
+   ──────────────────────────────────────────────── */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0,0,0,0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.lightbox.open {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.lightbox img,
+.lightbox video {
+  max-width: 90vw;
+  max-height: 85vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  cursor: default;
+}
+.lightbox video {
+  display: none;
+}
+.lightbox-close {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  z-index: 2;
+  font-size: 1.6rem;
+  color: var(--text-muted);
+  line-height: 1;
+  padding: 0.5rem;
+  transition: color 0.15s;
+}
+.lightbox-close:hover { color: var(--text); }
+
+.lightbox-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  font-size: 3rem;
+  color: var(--text-muted);
+  padding: 0.5rem 0.75rem;
+  transition: color 0.15s;
+}
+.lightbox-arrow:hover { color: var(--text); }
+.lightbox-prev { left: 0.5rem; }
+.lightbox-next { right: 0.5rem; }
+
+.lightbox-counter {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+}
 
 /* ────────────────────────────────────────────────
    ABOUT PAGE

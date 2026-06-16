@@ -19,7 +19,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Page title
   document.title = `${p.title} - ${document.title}`;
 
-  // Cover image
+  // ── Build image list (cover + gallery) for lightbox ──
+  const imageList = [];
+  if (p.cover) imageList.push(p.cover);
+  if (p.gallery) imageList.push(...p.gallery);
+
+  // ── Cover image ──
   const coverImg = document.getElementById('project-cover-img');
   if (coverImg && p.cover) {
     coverImg.src = p.cover;
@@ -38,18 +43,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (p.artstation) {
       linksEl.innerHTML += `<a class="project-info-link" href="${esc(p.artstation)}" target="_blank" rel="noopener">ArtStation ↗</a>`;
     }
-    // Gallery link (scroll)
-    if (p.gallery && p.gallery.length > 1) {
-      const gallLink = document.createElement('a');
-      gallLink.className   = 'project-info-link';
-      gallLink.href        = '#gallery';
-      gallLink.textContent = 'Gallery ↓';
-      gallLink.addEventListener('click', e => {
-        e.preventDefault();
-        document.getElementById('project-gallery')?.scrollIntoView({ behavior: 'smooth' });
-      });
-      linksEl.appendChild(gallLink);
-    }
   }
 
   // Description
@@ -63,18 +56,108 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Gallery
+  const isVideo = src => /\.(mp4|webm|mov)$/i.test(src);
+
   const galleryEl = document.getElementById('project-gallery');
   if (galleryEl && p.gallery && p.gallery.length > 1) {
     galleryEl.id = 'gallery';
     p.gallery.forEach((src, i) => {
       const div = document.createElement('div');
-      div.className = 'gallery-img' + (i === 0 ? ' wide' : '');
-      div.innerHTML = `<img src="${esc(src)}" alt="${esc(p.title)} - image ${i + 1}" loading="lazy">`;
+      div.className = 'gallery-img' + (i === 0 ? ' wide' : '') + (isVideo(src) ? ' gallery-video' : '');
+      div.innerHTML = isVideo(src)
+        ? `<video src="${esc(src)}" muted playsinline preload="metadata" onloadedmetadata="this.currentTime=0"></video>
+           <span class="gallery-play">▶</span>`
+        : `<img src="${esc(src)}" alt="${esc(p.title)} - image ${i + 1}" loading="lazy">`;
       galleryEl.appendChild(div);
     });
   } else if (galleryEl) {
     galleryEl.style.display = 'none';
   }
+
+  // ── Lightbox ──
+  const lb       = document.getElementById('lightbox');
+  const lbImg    = document.getElementById('lightbox-img');
+  const lbVid    = document.getElementById('lightbox-video');
+  const lbCount  = document.getElementById('lightbox-counter');
+  let lbIndex    = 0;
+
+  function loadLightboxMedia(idx) {
+    const src = imageList[idx];
+    if (isVideo(src)) {
+      lbImg.style.display = 'none';
+      lbVid.style.display = 'block';
+      lbVid.src = src;
+      lbVid.load();
+      lbVid.play().catch(() => {});
+    } else {
+      lbVid.style.display = 'none';
+      lbVid.src = '';
+      lbImg.style.display = 'block';
+      lbImg.src = src;
+      lbImg.alt = `${p.title} - image ${idx + 1}`;
+    }
+    lbCount.textContent = `${idx + 1} / ${imageList.length}`;
+  }
+
+  function openLightbox(idx) {
+    if (!lb || !imageList.length) return;
+    lbIndex = idx;
+    loadLightboxMedia(lbIndex);
+    lb.classList.add('open');
+    lb.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    if (!lb) return;
+    lb.classList.remove('open');
+    lb.setAttribute('aria-hidden', 'true');
+    lbVid.src = '';
+    document.body.style.overflow = '';
+  }
+
+  function lbPrev() {
+    if (!imageList.length) return;
+    lbIndex = (lbIndex - 1 + imageList.length) % imageList.length;
+    loadLightboxMedia(lbIndex);
+  }
+
+  function lbNext() {
+    if (!imageList.length) return;
+    lbIndex = (lbIndex + 1) % imageList.length;
+    loadLightboxMedia(lbIndex);
+  }
+
+  // Click on cover image
+  if (coverImg) {
+    coverImg.style.cursor = 'pointer';
+    coverImg.addEventListener('click', () => openLightbox(0));
+  }
+
+  // Click on gallery items (delegate from gallery container)
+  if (galleryEl) {
+    galleryEl.addEventListener('click', e => {
+      const media = e.target.closest('.gallery-img');
+      if (!media) return;
+      const idx = [...galleryEl.querySelectorAll('.gallery-img')].indexOf(media);
+      openLightbox(idx + 1); // +1 because cover is index 0
+    });
+  }
+
+  // Lightbox controls
+  document.getElementById('lightbox')?.addEventListener('click', e => {
+    if (e.target === lb) closeLightbox();
+  });
+  document.querySelector('.lightbox-close')?.addEventListener('click', closeLightbox);
+  document.querySelector('.lightbox-prev')?.addEventListener('click', e => { e.stopPropagation(); lbPrev(); });
+  document.querySelector('.lightbox-next')?.addEventListener('click', e => { e.stopPropagation(); lbNext(); });
+
+  document.addEventListener('keydown', e => {
+    if (!lb?.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') lbPrev();
+    if (e.key === 'ArrowRight') lbNext();
+  });
 
   // Counter
   const counterEl = document.getElementById('project-counter');

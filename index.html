@@ -26,8 +26,16 @@
 <!-- HERO -->
 <section class="hero">
   <div class="hero-bg">
-    <!-- Replace hero.jpg with your best cinematic artwork -->
-    <img src="assets/images/placeholder.svg" alt="" aria-hidden="true" fetchpriority="high">
+    <a href="#" id="hero-link">
+      <img src="assets/images/placeholder.svg" alt="" class="hero-slide active" id="hero-img-a" fetchpriority="high">
+      <img src="" alt="" class="hero-slide" id="hero-img-b">
+    </a>
+  </div>
+  <div class="hero-progress" id="hero-progress" aria-hidden="true">
+    <svg viewBox="0 0 36 36">
+      <circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+      <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" stroke-width="1.5" id="hero-progress-ring"/>
+    </svg>
   </div>
   <div class="hero-overlay"></div>
   <div class="hero-content">
