@@ -5,22 +5,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const countEl   = document.getElementById('work-count');
   if (!grid) return;
 
-  // Build unique sorted tag list
-  const tagSet = new Set();
-  projects.forEach(p => (p.tags || []).forEach(t => tagSet.add(t)));
-  const tags = [...tagSet].sort();
-
-  // Inject filter buttons
-  if (filterBar) {
-    tags.forEach(tag => {
-      const btn = document.createElement('button');
-      btn.className    = 'filter-btn';
-      btn.dataset.tag  = tag;
-      btn.textContent  = tag.replace(/-/g, ' ');
-      filterBar.appendChild(btn);
-    });
-  }
-
   // Update count
   function updateCount(visible) {
     if (countEl) countEl.textContent = String(visible).padStart(3, '0');

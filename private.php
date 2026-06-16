@@ -51,8 +51,8 @@ $private_projects = [
   <nav class="site-nav" id="site-nav">
     <a href="work.html"  class="nav-link">Work</a>
     <a href="about.html" class="nav-link">About</a>
-    <a href="https://cagolpaolo.artstation.com" class="nav-link" target="_blank" rel="noopener">ArtStation</a>
     <a href="about.html#contact" class="nav-link">Contact</a>
+    <a href="https://www.artstation.com/cagolpaolo" class="nav-link" target="_blank" rel="noopener">ArtStation</a>
     <a href="private.php" class="nav-link nav-private active">Portfolio ↗</a>
   </nav>
   <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
