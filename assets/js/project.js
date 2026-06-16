@@ -60,7 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const galleryEl = document.getElementById('project-gallery');
   if (galleryEl && p.gallery && p.gallery.length > 1) {
-    galleryEl.id = 'gallery';
     p.gallery.forEach((src, i) => {
       const div = document.createElement('div');
       div.className = 'gallery-img' + (i === 0 ? ' wide' : '') + (isVideo(src) ? ' gallery-video' : '');

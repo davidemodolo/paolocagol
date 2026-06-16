@@ -190,22 +190,6 @@ window.PROJECTS = [
     private: false,
     tags: ['keyframe', 'vehicle'],
   },
-  {
-    id: 'project-06',
-    title: 'Character Environment - Replace Me',
-    category: 'Character Environment',
-    type: 'Film',
-    year: '2021',
-    description: '',
-    cover: 'assets/images/placeholder.svg',
-    gallery: [
-      'assets/images/placeholder.svg',
-    ],
-    artstation: '',
-    featured: false,
-    private: false,
-    tags: ['keyframe'],
-  },
 ];
 
 // PRIVATE PROJECTS - only shown in the password-protected section

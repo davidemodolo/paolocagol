@@ -112,7 +112,7 @@ $private_projects = [
 <?php endif; ?>
 
 <footer class="site-footer">
-  <p class="footer-copy">© 2025 Paolo Cagol - All rights reserved</p>
+  <p class="footer-copy">© 2026 Paolo Cagol - All rights reserved</p>
 </footer>
 
 <script src="assets/js/main.js"></script>
