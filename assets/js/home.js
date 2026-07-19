@@ -3,7 +3,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const featured = projects.filter(p => p.featured && !p.private);
 
   // ── Hero slideshow ──
-  const SLIDE_DURATION = 3000; // ms per slide
+  const SLIDE_DURATION = 5000; // ms per slide
+  const HERO_SIZES = '100vw';
 
   const slides = featured.filter(p => p.cover).map(p => ({
     src: p.cover,
@@ -15,75 +16,91 @@ document.addEventListener('DOMContentLoaded', () => {
   const imgA     = document.getElementById('hero-img-a');
   const imgB     = document.getElementById('hero-img-b');
 
-  if (imgA && imgB && slides.length) {
-    const CIRC = 94.25; // 2*pi*15
-    let slideIdx = 0;
-    let activeEl = imgA;
-    let inactiveEl = imgB;
-    let startTime = 0;
-    let rafId;
-
-    function drawRing(elapsed) {
-      if (!heroRing) return;
-      const frac = Math.min(elapsed / SLIDE_DURATION, 1);
-      heroRing.style.strokeDashoffset = CIRC * (1 - frac);
+  // Warm the cache for the upcoming slide so the transition never
+  // animates onto a still-loading image.
+  function preloadSlide(idx) {
+    const s = slides[idx % slides.length];
+    const im = new Image();
+    if (isDerivable(s.src)) {
+      im.sizes  = HERO_SIZES;
+      im.srcset = srcsetFor(s.src);
+    } else {
+      im.src = s.src;
     }
+  }
 
-    function tick(now) {
-      const elapsed = now - startTime;
-      drawRing(elapsed);
-      if (elapsed >= SLIDE_DURATION) {
-        advanceSlide();
-      } else {
+  if (imgA && slides.length) {
+    setResponsiveImg(imgA, slides[0].src, HERO_SIZES);
+    heroLink.href = `project.html?id=${encodeURIComponent(slides[0].id)}`;
+
+    if (imgB && slides.length > 1) {
+      const CIRC = 94.25; // 2*pi*15
+      let slideIdx = 0;
+      let activeEl = imgA;
+      let inactiveEl = imgB;
+      let startTime = 0;
+      let rafId;
+
+      function drawRing(elapsed) {
+        if (!heroRing) return;
+        const frac = Math.min(elapsed / SLIDE_DURATION, 1);
+        heroRing.style.strokeDashoffset = CIRC * (1 - frac);
+      }
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        drawRing(elapsed);
+        if (elapsed >= SLIDE_DURATION) {
+          advanceSlide();
+        } else {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function startTimer() {
+        startTime = performance.now();
         rafId = requestAnimationFrame(tick);
       }
-    }
 
-    function startTimer() {
-      startTime = performance.now();
-      rafId = requestAnimationFrame(tick);
-    }
+      function stopTimer() {
+        if (rafId) cancelAnimationFrame(rafId);
+      }
 
-    function stopTimer() {
-      if (rafId) cancelAnimationFrame(rafId);
-    }
-
-    function advanceSlide() {
-      slideIdx = (slideIdx + 1) % slides.length;
-      inactiveEl.src = slides[slideIdx].src;
-      // Snap inactive to start position (right) without triggering transition
-      inactiveEl.style.transition = 'none';
-      inactiveEl.classList.remove('exit');
-      inactiveEl.offsetHeight;
-      inactiveEl.style.transition = '';
-      // Animate current out to the left, new in from the right
-      activeEl.classList.remove('active');
-      activeEl.classList.add('exit');
-      inactiveEl.classList.add('active');
-      [activeEl, inactiveEl] = [inactiveEl, activeEl];
-      heroLink.href = `project.html?id=${encodeURIComponent(slides[slideIdx].id)}`;
-      startTimer();
-    }
-
-    // Init first slide
-    imgA.src = slides[0].src;
-    heroLink.href = `project.html?id=${encodeURIComponent(slides[0].id)}`;
-    startTimer();
-
-    // Handle tab visibility — pause on hidden, resume on visible
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        stopTimer();
-      } else {
+      function advanceSlide() {
+        slideIdx = (slideIdx + 1) % slides.length;
+        setResponsiveImg(inactiveEl, slides[slideIdx].src, HERO_SIZES);
+        // Snap inactive to start position (right) without triggering transition
+        inactiveEl.style.transition = 'none';
+        inactiveEl.classList.remove('exit');
+        inactiveEl.offsetHeight;
+        inactiveEl.style.transition = '';
+        // Animate current out to the left, new in from the right
+        activeEl.classList.remove('active');
+        activeEl.classList.add('exit');
+        inactiveEl.classList.add('active');
+        [activeEl, inactiveEl] = [inactiveEl, activeEl];
+        heroLink.href = `project.html?id=${encodeURIComponent(slides[slideIdx].id)}`;
+        preloadSlide(slideIdx + 1);
         startTimer();
       }
-    });
 
-  } else if (imgA && slides.length === 1) {
-    imgA.src = slides[0].src;
-    heroLink.href = `project.html?id=${encodeURIComponent(slides[0].id)}`;
-    const prog = document.getElementById('hero-progress');
-    if (prog) prog.style.display = 'none';
+      preloadSlide(1);
+      startTimer();
+
+      // Handle tab visibility — pause on hidden, resume on visible
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopTimer();
+        } else {
+          startTimer();
+        }
+      });
+
+    } else {
+      // Single slide: no rotation, hide the progress ring
+      const prog = document.getElementById('hero-progress');
+      if (prog) prog.style.display = 'none';
+    }
   }
 
   // ── Project cards ──
@@ -102,13 +119,10 @@ document.addEventListener('DOMContentLoaded', () => {
     card.className = 'project-card reveal';
     card.style.transitionDelay = `${i * 0.08}s`;
 
-    const imgSrc = p.cover || '';
-    const hasCover = Boolean(imgSrc);
-
     card.innerHTML = `
       <div class="card-image">
-        ${hasCover
-          ? `<img src="${imgSrc}" alt="${esc(p.title)}" loading="${i === 0 ? 'eager' : 'lazy'}">`
+        ${p.cover
+          ? imgTag(p.cover, p.title, { sizes: '100vw', eager: i === 0 })
           : `<div style="width:100%;height:100%;background:var(--bg2)"></div>`
         }
       </div>
@@ -142,4 +156,3 @@ document.addEventListener('DOMContentLoaded', () => {
   );
   container.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 });
-

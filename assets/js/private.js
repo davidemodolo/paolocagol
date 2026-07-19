@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const el = document.createElement('div');
       el.className = 'work-item';
       el.innerHTML = `
-        <img src="${esc(p.cover)}" alt="${esc(p.title)}" loading="lazy">
+        ${imgTag(p.cover, p.title, { sizes: '(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw' })}
         <div class="work-item-overlay">
           <p class="work-item-title">${esc(p.title)}</p>
           <p class="work-item-meta">${esc(p.category)} · ${esc(p.year)}</p>

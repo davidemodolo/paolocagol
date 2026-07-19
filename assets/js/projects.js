@@ -86,7 +86,7 @@ window.PROJECTS = [
       'assets/images/projects/2/PTLayout.jpg',
       'assets/images/projects/2/PeopleChatting.jpg',
       'assets/images/projects/2/RM1Layout.jpg',
-      'assets/images/projects/2/RM2&3Layout.jpg',
+      'assets/images/projects/2/RM2-3Layout.jpg',
       'assets/images/projects/2/ReliefCallout.jpg',
       'assets/images/projects/2/ReliefPatio.jpg',
       'assets/images/projects/2/Rooms.jpg',

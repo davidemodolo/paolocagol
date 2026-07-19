@@ -2,7 +2,8 @@
    PAOLO CAGOL - Portfolio
    ───────────────────────────────────────────── */
 
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+/* Fonts are loaded via <link> tags in each page's <head> — an @import
+   here would serialize the CSS → font-CSS → font-file request chain. */
 
 /* ── Variables ────────────────────────────────── */
 :root {

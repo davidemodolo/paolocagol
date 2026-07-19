@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const next = public_[index + 1] || null;
 
   // Page title
-  document.title = `${p.title} - ${document.title}`;
+  document.title = `${p.title} - Paolo Cagol`;
 
   // ── Build image list (cover + gallery) for lightbox ──
   const imageList = [];
@@ -27,7 +27,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── Cover image ──
   const coverImg = document.getElementById('project-cover-img');
   if (coverImg && p.cover) {
-    coverImg.src = p.cover;
+    coverImg.setAttribute('fetchpriority', 'high');
+    setResponsiveImg(coverImg, p.cover, '100vw');
     coverImg.alt = p.title;
   }
 
@@ -59,14 +60,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const isVideo = src => /\.(mp4|webm|mov)$/i.test(src);
 
   const galleryEl = document.getElementById('project-gallery');
-  if (galleryEl && p.gallery && p.gallery.length > 1) {
+  if (galleryEl && p.gallery && p.gallery.length > 0) {
     p.gallery.forEach((src, i) => {
+      const wide = i === 0;
       const div = document.createElement('div');
-      div.className = 'gallery-img' + (i === 0 ? ' wide' : '') + (isVideo(src) ? ' gallery-video' : '');
+      div.className = 'gallery-img' + (wide ? ' wide' : '') + (isVideo(src) ? ' gallery-video' : '');
       div.innerHTML = isVideo(src)
-        ? `<video src="${esc(src)}" muted playsinline preload="metadata" onloadedmetadata="this.currentTime=0"></video>
+        ? `<video src="${esc(src)}" poster="${esc(videoPoster(src))}" muted playsinline preload="none"></video>
            <span class="gallery-play">▶</span>`
-        : `<img src="${esc(src)}" alt="${esc(p.title)} - image ${i + 1}" loading="lazy">`;
+        : imgTag(src, `${p.title} - image ${i + 1}`, { sizes: wide ? '100vw' : '(max-width: 768px) 100vw, 50vw' });
       galleryEl.appendChild(div);
     });
   } else if (galleryEl) {
@@ -80,6 +82,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const lbCount  = document.getElementById('lightbox-counter');
   let lbIndex    = 0;
 
+  function unloadLightboxVideo() {
+    lbVid.removeAttribute('src');
+    lbVid.load();
+  }
+
   function loadLightboxMedia(idx) {
     const src = imageList[idx];
     if (isVideo(src)) {
@@ -90,9 +97,16 @@ document.addEventListener('DOMContentLoaded', () => {
       lbVid.play().catch(() => {});
     } else {
       lbVid.style.display = 'none';
-      lbVid.src = '';
+      unloadLightboxVideo();
       lbImg.style.display = 'block';
-      lbImg.src = src;
+      // Serve the 2560px WebP; fall back to the original on error
+      if (isDerivable(src)) {
+        lbImg.onerror = () => { lbImg.onerror = null; lbImg.src = src; };
+        lbImg.src = derivedPath(src, 2560);
+      } else {
+        lbImg.onerror = null;
+        lbImg.src = src;
+      }
       lbImg.alt = `${p.title} - image ${idx + 1}`;
     }
     lbCount.textContent = `${idx + 1} / ${imageList.length}`;
@@ -111,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!lb) return;
     lb.classList.remove('open');
     lb.setAttribute('aria-hidden', 'true');
-    lbVid.src = '';
+    unloadLightboxVideo();
     document.body.style.overflow = '';
   }
 
@@ -157,6 +171,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'ArrowLeft') lbPrev();
     if (e.key === 'ArrowRight') lbNext();
   });
+
+  // Swipe navigation (mobile) — ignore touches on the video controls
+  let touchStartX = null;
+  lb?.addEventListener('touchstart', e => {
+    if (e.target === lbVid) return;
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+  lb?.addEventListener('touchend', e => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(dx) > 50) (dx < 0 ? lbNext() : lbPrev());
+  }, { passive: true });
 
   // Counter
   const counterEl = document.getElementById('project-counter');

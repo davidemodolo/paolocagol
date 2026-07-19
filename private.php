@@ -4,10 +4,20 @@
 // Change PRIVATE_PASSWORD before going live.
 
 session_start();
-define('PRIVATE_PASSWORD', 'CHANGE_BEFORE_LIVE');
+
+// The real password lives in config.php on the server (blocked from
+// direct HTTP access by .htaccess), so it never ends up in git:
+//   <?php define('PRIVATE_PASSWORD', 'the-real-password');
+if (file_exists(__DIR__ . '/config.php')) {
+    require __DIR__ . '/config.php';
+}
+if (!defined('PRIVATE_PASSWORD')) {
+    define('PRIVATE_PASSWORD', 'CHANGE_BEFORE_LIVE');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (hash_equals(PRIVATE_PASSWORD, $_POST['password'] ?? '')) {
+        session_regenerate_id(true);
         $_SESSION['private_access'] = true;
         header('Location: private.php');
     } else {
@@ -42,6 +52,10 @@ $private_projects = [
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Private Portfolio - Paolo Cagol</title>
   <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>

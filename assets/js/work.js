@@ -18,10 +18,9 @@ document.addEventListener('DOMContentLoaded', () => {
     item.role      = 'listitem';
     item.dataset.tags = (p.tags || []).join(' ');
 
-    const imgSrc = p.cover || '';
     item.innerHTML = `
-      ${imgSrc
-        ? `<img src="${esc(imgSrc)}" alt="${esc(p.title)}" loading="lazy">`
+      ${p.cover
+        ? imgTag(p.cover, p.title, { sizes: '(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw' })
         : `<div style="width:100%;height:100%;background:var(--bg2)"></div>`
       }
       <div class="work-item-overlay">
@@ -38,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function applyFilter(tag) {
     let visible = 0;
     grid.querySelectorAll('.work-item').forEach(item => {
-      const show = tag === 'all' || item.dataset.tags.includes(tag);
+      const show = tag === 'all' || item.dataset.tags.split(' ').includes(tag);
       item.classList.toggle('hidden', !show);
       if (show) visible++;
     });
