@@ -1,0 +1,42 @@
+# GitLab Pages deployment.
+#
+# The site is static HTML/CSS/JS with a couple of small PHP scripts for the
+# password-protected "Private" section, contact form, and download logging
+# (see HOSTING-AND-ACCESS.md). Pages only serves static files - no PHP - so
+# this job ships everything that works without a backend and leaves the rest
+# out:
+#   - included: index/work/about/project.html, private.html (the client-side
+#     demo password gate already used in local dev), assets/
+#   - excluded: private.php, log.php, download.php, contact-send.php,
+#     config.sample.php, includes/, data/, logs/, router.php, .htaccess
+#
+# Clean URLs (e.g. "/work" instead of "/work.html") are restored with a
+# _redirects file using GitLab Pages' Netlify-style 200 rewrites. The path
+# prefix is derived from $CI_PAGES_URL at build time so this works whether
+# the site ends up served at a domain root (user/group page) or under a
+# project subpath (https://<namespace>.gitlab.io/<project>/).
+pages:
+  stage: deploy
+  image: alpine:3.20
+  script:
+    - mkdir -p public
+    - cp index.html work.html about.html project.html private.html public/
+    - cp -r assets public/
+    - >
+      sed -i 's/method="POST" action="contact-send.php"/method="GET" action="mailto:info@paolocagol.com"/'
+      public/about.html
+    - BASE_PATH="${CI_PAGES_URL#*://*/}"; BASE_PATH="${BASE_PATH%/}"
+    - if [ "$BASE_PATH" = "$CI_PAGES_URL" ]; then BASE_PATH=""; fi
+    - PREFIX=""; [ -n "$BASE_PATH" ] && PREFIX="/$BASE_PATH"
+    - |
+      cat > public/_redirects <<EOF
+      ${PREFIX}/work ${PREFIX}/work.html 200
+      ${PREFIX}/about ${PREFIX}/about.html 200
+      ${PREFIX}/project ${PREFIX}/project.html 200
+      ${PREFIX}/private ${PREFIX}/private.html 200
+      EOF
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'

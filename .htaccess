@@ -3,12 +3,26 @@ RewriteEngine On
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 
+# Clean URLs: redirect *.html (and index.html) requests to the extension-less
+# path, so links/bookmarks never show .html.
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s/index\.html[\s?] [NC]
+RewriteRule ^ /? [R=301,L]
+
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s/([^.]+)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# Internally serve foo.html when /foo is requested (browser URL stays clean)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^(.*)$ $1.html [L]
+
 # Block direct access to config and data files
 <FilesMatch "^(config\.php)$">
   Require all denied
 </FilesMatch>
 
-<DirectoryMatch "^.*/includes/">
+<DirectoryMatch "^.*/(includes|data|logs)/">
   Require all denied
 </DirectoryMatch>
 

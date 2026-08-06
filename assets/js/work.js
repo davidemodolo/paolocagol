@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Render all grid items
   projects.forEach(p => {
     const item = document.createElement('a');
-    item.href      = `project.html?id=${encodeURIComponent(p.id)}`;
+    item.href      = `project?id=${encodeURIComponent(p.id)}`;
     item.className = 'work-item';
     item.role      = 'listitem';
     item.dataset.tags = (p.tags || []).join(' ');
