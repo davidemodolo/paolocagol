@@ -7,16 +7,19 @@
 
 /* ── Variables ────────────────────────────────── */
 :root {
-  --bg:            #090909;
-  --bg2:           #111111;
-  --text:          #e6e6e6;
-  --text-muted:    #777777;
-  --text-dim:      #3d3d3d;
-  --accent:        #c41400;
-  --accent-glow:   rgba(196, 20, 0, 0.18);
-  --border:        rgba(255, 255, 255, 0.06);
-  --border-light:  rgba(255, 255, 255, 0.12);
+  --bg:            #f4efe4;
+  --bg2:           #e8e0cf;
+  --text:          #1c1712;
+  --text-muted:    #6f6555;
+  --text-dim:      #b7ac97;
+  --accent:        #a97729;
+  --accent-glow:   rgba(169, 119, 41, 0.2);
+  --border:        rgba(28, 23, 18, 0.1);
+  --border-light:  rgba(28, 23, 18, 0.2);
+  --bg-fade:       rgba(244, 239, 228, 0.94);
+  --cream:         #f6f1e6;
   --font-display:  'Barlow Condensed', sans-serif;
+  --font-serif:    'Melodrama', serif;
   --font-mono:     'Space Mono', monospace;
   --nav-h:         68px;
   --page-pad:      2.5rem;
@@ -98,9 +101,10 @@ ul { list-style: none; }
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--page-pad);
-  background: linear-gradient(to bottom, rgba(9,9,9,0.92) 0%, transparent 100%);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: var(--bg-fade);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .site-logo {
@@ -238,25 +242,65 @@ ul { list-style: none; }
   z-index: 2;
   max-width: var(--max-w);
 }
+/* The hero sits on a photo (dark, moody project cover), never on the page's
+   cream background - so its text is hardcoded light regardless of theme. */
 .hero-tags {
   font-family: var(--font-mono);
   font-size: 0.6rem;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: rgba(246, 241, 230, 0.75);
   margin-bottom: 1rem;
 }
 .hero-title {
-  font-family: var(--font-display);
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-weight: 400;
   font-size: clamp(3.5rem, 8.5vw, 8.5rem);
   text-transform: uppercase;
-  line-height: 0.9;
+  letter-spacing: 0.01em;
+  line-height: 0.92;
   max-width: 14ch;
+  color: var(--cream);
 }
 .hero-title em {
   font-style: normal;
-  color: var(--text-muted);
+  color: rgba(246, 241, 230, 0.6);
+}
+
+/* Thin editorial grid overlay across the hero, with accent dots at the
+   intersections - decorative, echoes the reference layout grid. Hardcoded
+   light since it overlays a photo, not the page background. */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.hero-grid-v1, .hero-grid-v2 {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(246, 241, 230, 0.28);
+}
+.hero-grid-v1 { left: 62%; }
+.hero-grid-v2 { left: 84%; }
+.hero-grid-h1 {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 1px;
+  background: rgba(246, 241, 230, 0.28);
+}
+.hero-grid-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(246, 241, 230, 0.25);
+  transform: translate(-50%, -50%);
 }
 .hero-bottom {
   margin-top: 2rem;
@@ -269,8 +313,10 @@ ul { list-style: none; }
   font-family: var(--font-mono);
   font-size: 0.6rem;
   letter-spacing: 0.2em;
-  color: var(--text-muted);
+  color: rgba(246, 241, 230, 0.75);
 }
+/* Lives below the hero now, on the page bg - not hardcoded cream like the
+   rest of the hero text, which sits on the photo. */
 .hero-cta {
   display: flex;
   align-items: center;
@@ -289,6 +335,11 @@ ul { list-style: none; }
   width: 32px;
   height: 1px;
   background: currentColor;
+}
+.scroll-indicator {
+  display: flex;
+  justify-content: center;
+  padding: 1.75rem 0 0;
 }
 
 /* ────────────────────────────────────────────────
@@ -319,7 +370,7 @@ ul { list-style: none; }
    SELECTED WORKS (homepage)
    ──────────────────────────────────────────────── */
 .selected-works {
-  padding: 6rem 0;
+  padding: 1.5rem 0 6rem;
 }
 
 .section-header,
@@ -333,7 +384,7 @@ ul { list-style: none; }
 .project-card {
   display: block;
   position: relative;
-  margin-bottom: 1px;
+  margin-bottom: 0.6rem;
 }
 .project-card:last-child { margin-bottom: 0; }
 
@@ -349,6 +400,8 @@ ul { list-style: none; }
   position: absolute;
   inset: 0;
   z-index: 1;
+  opacity: 0;
+  transition: opacity 0.35s ease;
   background: linear-gradient(
     to top,
     rgba(9,9,9,0.92) 0%,
@@ -357,11 +410,23 @@ ul { list-style: none; }
     rgba(9,9,9,0) 100%
   );
 }
+.project-card:hover .card-image::after { opacity: 1; }
 .card-image img {
   object-position: center 30%;
   transition: transform 0.7s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 .project-card:hover .card-image img { transform: scale(1.03); }
+.card-image img.card-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* Keep the base hover-zoom transform transition alive here too - this
+     selector is more specific than `.card-image img`, so without repeating
+     it, the shorthand below would silently drop the zoom animation and the
+     scale(1.03) hover would just snap instead of easing in. */
+  transition: opacity 0.9s ease, transform 0.7s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.card-image img.card-slide.active { opacity: 1; }
 
 .card-info {
   position: absolute;
@@ -376,6 +441,13 @@ ul { list-style: none; }
   grid-template-columns: 1fr auto;
   gap: 1rem;
   align-items: end;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+.project-card:hover .card-info {
+  opacity: 1;
+  transform: none;
 }
 .card-meta-top {
   display: flex;
@@ -389,6 +461,7 @@ ul { list-style: none; }
   font-size: clamp(2rem, 4.5vw, 4.5rem);
   text-transform: uppercase;
   line-height: 0.9;
+  color: #f4efe4;
   border-top: 2px solid var(--accent);
   padding-top: 0.6rem;
   margin-top: 0.5rem;
@@ -401,12 +474,14 @@ ul { list-style: none; }
   align-items: flex-end;
   padding-top: 1.5rem;
 }
+/* Sits on the dark image-legibility gradient, not the page bg - light text regardless of theme. */
+.card-info .label,
 .card-type {
   font-family: var(--font-mono);
   font-size: 0.58rem;
   letter-spacing: 0.25em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: rgba(244,239,228,0.7);
 }
 .card-links {
   display: flex;
@@ -417,13 +492,13 @@ ul { list-style: none; }
   font-size: 0.58rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: rgba(244,239,228,0.7);
   display: flex;
   align-items: center;
   gap: 0.3rem;
   transition: color 0.15s;
 }
-.card-link:hover { color: var(--text); }
+.card-link:hover { color: #f4efe4; }
 .card-link-arrow { font-size: 0.75rem; }
 
 .view-all-wrap {
@@ -593,6 +668,7 @@ ul { list-style: none; }
   pointer-events: none;
 }
 .work-item:hover .work-item-overlay { opacity: 1; }
+/* Sits on a darkened project photo, not the page bg - hardcode light text. */
 .work-item-title {
   font-family: var(--font-display);
   font-weight: 700;
@@ -600,13 +676,14 @@ ul { list-style: none; }
   text-transform: uppercase;
   line-height: 1.05;
   margin-bottom: 0.35rem;
+  color: #f6f1e6;
 }
 .work-item-meta {
   font-family: var(--font-mono);
   font-size: 0.55rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: rgba(246, 241, 230, 0.75);
 }
 .work-item.hidden { display: none; }
 .work-item-download {
@@ -616,7 +693,7 @@ ul { list-style: none; }
   font-size: 0.55rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: rgba(246, 241, 230, 0.6);
 }
 .work-item-download:hover { color: var(--accent); }
 
@@ -632,7 +709,7 @@ ul { list-style: none; }
   align-items: center;
   justify-content: space-between;
   padding: 0.6rem var(--page-pad);
-  background: rgba(9,9,9,0.85);
+  background: var(--bg-fade);
   backdrop-filter: blur(4px);
   border-bottom: 1px solid var(--border);
 }
@@ -791,10 +868,11 @@ ul { list-style: none; }
   color: rgba(255,255,255,0.85);
   background: rgba(0,0,0,0.25);
   pointer-events: none;
-  transition: background 0.2s;
+  transition: opacity 0.2s, background 0.2s;
 }
+/* Video is actually playing on hover - get the play affordance out of the way. */
 .gallery-video:hover .gallery-play {
-  background: rgba(0,0,0,0.45);
+  opacity: 0;
 }
 
 /* ────────────────────────────────────────────────
@@ -835,12 +913,12 @@ ul { list-style: none; }
   right: 1.25rem;
   z-index: 2;
   font-size: 1.6rem;
-  color: var(--text-muted);
+  color: rgba(255,255,255,0.6);
   line-height: 1;
   padding: 0.5rem;
   transition: color 0.15s;
 }
-.lightbox-close:hover { color: var(--text); }
+.lightbox-close:hover { color: #fff; }
 
 .lightbox-arrow {
   position: absolute;
@@ -848,11 +926,11 @@ ul { list-style: none; }
   transform: translateY(-50%);
   z-index: 2;
   font-size: 3rem;
-  color: var(--text-muted);
+  color: rgba(255,255,255,0.6);
   padding: 0.5rem 0.75rem;
   transition: color 0.15s;
 }
-.lightbox-arrow:hover { color: var(--text); }
+.lightbox-arrow:hover { color: #fff; }
 .lightbox-prev { left: 0.5rem; }
 .lightbox-next { right: 0.5rem; }
 
@@ -864,7 +942,7 @@ ul { list-style: none; }
   font-family: var(--font-mono);
   font-size: 0.65rem;
   letter-spacing: 0.2em;
-  color: var(--text-muted);
+  color: rgba(255,255,255,0.6);
 }
 
 /* ────────────────────────────────────────────────
@@ -896,6 +974,41 @@ ul { list-style: none; }
   font-size: 0.9rem;
   max-width: 55ch;
 }
+.info-block {
+  margin-top: 2.5rem;
+}
+.info-block .contact-item-label {
+  margin-bottom: 0.75rem;
+}
+.info-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.info-list li {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.9rem;
+}
+
+/* Plain stacked link list - no chip borders, matches the Services/Software
+   label style above it instead of standing out as a different layout. */
+.info-links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.info-links a {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition: color 0.15s;
+}
+.info-links a:hover { color: var(--text); }
 .about-photo-wrap {
   position: sticky;
   top: calc(var(--nav-h) + 2rem);
@@ -968,7 +1081,7 @@ ul { list-style: none; }
 .field input,
 .field textarea {
   width: 100%;
-  background: rgba(255,255,255,0.03);
+  background: rgba(28,23,18,0.03);
   border: 1px solid var(--border);
   color: var(--text);
   font-family: system-ui, sans-serif;

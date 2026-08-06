@@ -113,16 +113,45 @@ document.addEventListener('DOMContentLoaded', () => {
     countEl.textContent = n;
   }
 
+  // Still images only (no video) - used to cycle the card thumbnail on hover,
+  // the same way the hero rotates through featured covers.
+  const isStillImage = src => !/\.(mp4|webm|mov)$/i.test(src);
+
+  // The hero only ever crossfades between cover shots, which are all similarly
+  // composed keyframes - that's why it never looks jumpy. A project's raw
+  // gallery mixes those in with breakdowns/layouts/sketches, and crossfading
+  // into one of those reads as a jump cut no matter how gentle the timing is.
+  // Prefer only the hero-like shots for the hover cycle; fall back to the raw
+  // list if a project doesn't have enough of them.
+  const NOT_HERO_LIKE = /layout|blockout|breakdown|sketch|callout|orto|lookdev|exploration|thumbnail|floorplan/i;
+  const isHeroLike = src => !NOT_HERO_LIKE.test(src);
+
   featured.forEach((p, i) => {
     const card = document.createElement('a');
     card.href      = `project?id=${encodeURIComponent(p.id)}`;
     card.className = 'project-card reveal';
     card.style.transitionDelay = `${i * 0.08}s`;
 
+    // homeSlides, when set, is an explicit curated order (1-indexed positions
+    // into [cover, ...gallery]) and takes over entirely - no auto-filtering.
+    const combined = [p.cover, ...(p.gallery || [])];
+    let slides;
+    if (Array.isArray(p.homeSlides) && p.homeSlides.length) {
+      slides = p.homeSlides.map(n => combined[n - 1]).filter(Boolean);
+    } else {
+      const stills  = combined.filter(Boolean).filter(isStillImage);
+      const curated = stills.filter(isHeroLike);
+      slides = (curated.length > 1 ? curated : stills).slice(0, 5);
+    }
+
     card.innerHTML = `
       <div class="card-image">
-        ${p.cover
-          ? imgTag(p.cover, p.title, { sizes: '100vw', eager: i === 0 })
+        ${slides.length
+          ? slides.map((src, si) => imgTag(src, p.title, {
+              sizes: '100vw',
+              eager: i === 0 && si === 0,
+              className: 'card-slide' + (si === 0 ? ' active' : ''),
+            })).join('')
           : `<div style="width:100%;height:100%;background:var(--bg2)"></div>`
         }
       </div>
@@ -144,6 +173,39 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     `;
     container.appendChild(card);
+
+    // Warm the cache for the non-cover slides so the crossfade never pops in
+    // mid-transition the first time a visitor hovers.
+    slides.slice(1).forEach(src => {
+      const im = new Image();
+      if (isDerivable(src)) {
+        im.sizes  = '100vw';
+        im.srcset = srcsetFor(src);
+      } else {
+        im.src = src;
+      }
+    });
+
+    // Crossfade through the project's stills while hovered, like the hero -
+    // slow and gentle, not a flicker.
+    const CARD_SLIDE_MS = 2200;
+    if (slides.length > 1) {
+      const slideEls = card.querySelectorAll('.card-slide');
+      let slideIdx = 0;
+      let cardTimer = null;
+      card.addEventListener('mouseenter', () => {
+        cardTimer = setInterval(() => {
+          slideEls[slideIdx].classList.remove('active');
+          slideIdx = (slideIdx + 1) % slideEls.length;
+          slideEls[slideIdx].classList.add('active');
+        }, CARD_SLIDE_MS);
+      });
+      card.addEventListener('mouseleave', () => {
+        clearInterval(cardTimer);
+        slideEls.forEach((el, si) => el.classList.toggle('active', si === 0));
+        slideIdx = 0;
+      });
+    }
   });
 
   // Observe the newly created cards - IntersectionObserver fires immediately

@@ -21,11 +21,14 @@
 window.PROJECTS = [
   {
     id: 'project-01',
-    title: 'Project Title - Replace Me',
-    category: 'Environment Concept',
+    title: 'Sekhmet Fighter',
+    category: 'Hardsurface vehicle design',
     type: 'Film',
-    year: '2024',
+    year: '2025',
     description: '',
+    // 1-indexed positions into [cover, ...gallery] - the exact order to cycle
+    // through when this card is hovered on the homepage.
+    homeSlides: [1, 9, 8, 17],
     cover: 'assets/images/projects/1/_____KeyFrame_Hangar.png',
     gallery: [
       'assets/images/projects/1/BlockoutSketches.png',
@@ -60,11 +63,12 @@ window.PROJECTS = [
   },
   {
     id: 'project-02',
-    title: 'Another Project - Replace Me',
-    category: 'Production Design',
+    title: 'The Fallenwood Inn',
+    category: 'Environment Design',
     type: 'Television',
-    year: '2023',
+    year: '2026',
     description: '',
+    homeSlides: [7, 10, 2, 16],
     cover: 'assets/images/projects/2/____ShotMainHall1.jpg',
     gallery: [
       'assets/images/projects/2/BarCounterCallout.jpg',
@@ -114,11 +118,12 @@ window.PROJECTS = [
   },
   {
     id: 'project-03',
-    title: 'Third Project - Replace Me',
-    category: 'Key Set Concept',
+    title: "June's Journey",
+    category: 'Environment Design',
     type: 'Film',
-    year: '2023',
+    year: '2023-2025',
     description: '',
+    homeSlides: [1, 6, 4],
     cover: 'assets/images/projects/3/____paolo-cagol-jj-colorconcept-post-1.jpg',
     gallery: [
       'assets/images/projects/3/paolo-cagol-jj-colorconcept-post-2.jpg',
@@ -134,10 +139,10 @@ window.PROJECTS = [
   },
   {
     id: 'project-04',
-    title: 'Vehicle Design Project',
-    category: 'Vehicle Concept',
+    title: 'Specter',
+    category: 'Vehicle design',
     type: 'Videogame',
-    year: '2022',
+    year: '2026',
     description: '',
     cover: 'assets/images/projects/4/____MoodShot2.jpg',
     gallery: [
@@ -161,14 +166,14 @@ window.PROJECTS = [
     artstation: 'https://www.artstation.com/cagolpaolo',
     featured: false,
     private: false,
-    tags: ['keyframe', 'vehicle'],
+    tags: ['keyframe', 'vehicle', 'hud'],
   },
   {
     id: 'project-05',
-    title: 'Preproduction Work',
-    category: 'Visual Development',
+    title: 'KE-3 Cargo Ship',
+    category: 'Hardsurface vehicle design',
     type: 'Preproduction',
-    year: '2022',
+    year: '2025',
     description: '',
     cover: 'assets/images/projects/5/___ShipFront_4K.png',
     gallery: [

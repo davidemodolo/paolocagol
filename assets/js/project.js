@@ -71,6 +71,18 @@ document.addEventListener('DOMContentLoaded', () => {
         : imgTag(src, `${p.title} - image ${i + 1}`, { sizes: wide ? '100vw' : '(max-width: 768px) 100vw, 50vw' });
       galleryEl.appendChild(div);
     });
+    // Preview videos on hover instead of requiring a click into the lightbox.
+    galleryEl.querySelectorAll('.gallery-video').forEach(el => {
+      const video = el.querySelector('video');
+      if (!video) return;
+      el.addEventListener('mouseenter', () => {
+        video.currentTime = 0;
+        video.play().catch(() => {});
+      });
+      el.addEventListener('mouseleave', () => {
+        video.pause();
+      });
+    });
   } else if (galleryEl) {
     galleryEl.style.display = 'none';
   }
@@ -201,10 +213,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Prev link (back button shows prev title if available)
+  // Prev link (back button shows prev title if available) - the arrow itself
+  // comes from .project-nav-back::before in CSS, not from this text.
   const backLink = document.getElementById('back-link');
   if (backLink && prev) {
-    backLink.textContent = '← ' + prev.title;
+    backLink.textContent = prev.title;
     backLink.href = `project?id=${encodeURIComponent(prev.id)}`;
   }
 });

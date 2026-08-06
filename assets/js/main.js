@@ -32,12 +32,13 @@ function srcsetFor(src) {
 }
 
 /* <img> markup string with WebP srcset + fallback to the original file. */
-function imgTag(src, alt, { sizes = '100vw', eager = false } = {}) {
+function imgTag(src, alt, { sizes = '100vw', eager = false, className = '' } = {}) {
   const loadAttrs = eager ? 'fetchpriority="high"' : 'loading="lazy"';
+  const cls = className ? ` class="${esc(className)}"` : '';
   if (!isDerivable(src)) {
-    return `<img src="${esc(src)}" alt="${esc(alt)}" ${loadAttrs} decoding="async">`;
+    return `<img${cls} src="${esc(src)}" alt="${esc(alt)}" ${loadAttrs} decoding="async">`;
   }
-  return `<img src="${esc(derivedPath(src, 1600))}" srcset="${esc(srcsetFor(src))}" sizes="${esc(sizes)}" alt="${esc(alt)}" ${loadAttrs} decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='${esc(src)}'">`;
+  return `<img${cls} src="${esc(derivedPath(src, 1600))}" srcset="${esc(srcsetFor(src))}" sizes="${esc(sizes)}" alt="${esc(alt)}" ${loadAttrs} decoding="async" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='${esc(src)}'">`;
 }
 
 /* Point an existing <img> element at the derived variants. */

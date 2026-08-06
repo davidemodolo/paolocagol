@@ -77,10 +77,10 @@ foreach ($private_projects as $p) {
   <a href="/" class="site-logo">Paolo Cagol</a>
   <nav class="site-nav" id="site-nav">
     <a href="work"  class="nav-link">Work</a>
-    <a href="about" class="nav-link">About</a>
+    <a href="about" class="nav-link">Info</a>
     <a href="about#contact" class="nav-link">Contact</a>
     <a href="https://www.artstation.com/cagolpaolo" class="nav-link" target="_blank" rel="noopener">ArtStation</a>
-    <a href="private.php" class="nav-link nav-private active">Portfolio ↗</a>
+    <a href="private.php" class="nav-link nav-private active">Private ↗</a>
   </nav>
   <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
     <span></span><span></span><span></span>
@@ -91,7 +91,7 @@ foreach ($private_projects as $p) {
 <div class="private-page">
   <div class="private-lock">
     <p class="label" style="margin-bottom:1.5rem">Private Portfolio</p>
-    <h1 class="private-lock-title">Portfolio<br><span style="opacity:.3">↗</span></h1>
+    <h1 class="private-lock-title">Private<br><span style="opacity:.3">↗</span></h1>
     <p class="private-lock-sub">
       This section contains exclusive client work not shown elsewhere.
       Enter the access code to continue.
