@@ -1,0 +1,56 @@
+name: Deploy Pages
+
+# The site is static HTML/CSS/JS with a couple of small PHP scripts for the
+# password-protected "Private" section, contact form, and download logging
+# (see HOSTING-AND-ACCESS.md). GitHub Pages only serves static files - no
+# PHP - so this job ships everything that works without a backend and
+# leaves the rest out:
+#   - included: index/work/about/project.html, private.html (the
+#     client-side demo password gate already used in local dev), assets/
+#   - excluded: private.php, log.php, download.php, contact-send.php,
+#     config.sample.php, includes/, data/, logs/, router.php, .htaccess
+#
+# Clean URLs (e.g. "/work" instead of "/work.html") need no extra config:
+# GitHub Pages serves "foo.html" directly for a request to "/foo" out of
+# the box, so the flat file layout below just works.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build static site
+        run: |
+          mkdir -p public
+          cp index.html work.html about.html project.html private.html public/
+          cp -r assets public/
+          sed -i 's/method="POST" action="contact-send.php"/method="GET" action="mailto:info@paolocagol.com"/' \
+            public/about.html
+          touch public/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
