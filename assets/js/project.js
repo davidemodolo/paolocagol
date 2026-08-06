@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const index   = public_.findIndex(p => p.id === id);
 
   if (index === -1) {
-    window.location.href = 'work.html';
+    window.location.href = 'work';
     return;
   }
 
@@ -195,7 +195,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nextLink = document.getElementById('next-link');
   if (nextLink) {
     if (next) {
-      nextLink.href  = `project.html?id=${encodeURIComponent(next.id)}`;
+      nextLink.href  = `project?id=${encodeURIComponent(next.id)}`;
       nextLink.textContent = 'Next';
       nextLink.style.visibility = 'visible';
     }
@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const backLink = document.getElementById('back-link');
   if (backLink && prev) {
     backLink.textContent = '← ' + prev.title;
-    backLink.href = `project.html?id=${encodeURIComponent(prev.id)}`;
+    backLink.href = `project?id=${encodeURIComponent(prev.id)}`;
   }
 });
 

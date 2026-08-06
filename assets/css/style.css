@@ -609,6 +609,16 @@ ul { list-style: none; }
   color: var(--text-muted);
 }
 .work-item.hidden { display: none; }
+.work-item-download {
+  display: inline-block;
+  margin-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.work-item-download:hover { color: var(--accent); }
 
 /* ────────────────────────────────────────────────
    PROJECT PAGE

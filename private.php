@@ -1,32 +1,47 @@
 <?php
 // Production version of the private portfolio - PHP session auth.
 // Deploy this on Hetzner instead of private.html.
-// Change PRIVATE_PASSWORD before going live.
+//
+// Access codes live in config.php on the server (blocked from direct HTTP
+// access by .htaccess), so they never end up in git. See config.sample.php
+// for the format - each code can have its own expiry date.
 
 session_start();
+require __DIR__ . '/includes/access-lib.php';
 
-// The real password lives in config.php on the server (blocked from
-// direct HTTP access by .htaccess), so it never ends up in git:
-//   <?php define('PRIVATE_PASSWORD', 'the-real-password');
 if (file_exists(__DIR__ . '/config.php')) {
     require __DIR__ . '/config.php';
 }
-if (!defined('PRIVATE_PASSWORD')) {
-    define('PRIVATE_PASSWORD', 'CHANGE_BEFORE_LIVE');
+
+$private_projects = require __DIR__ . '/data/private-projects.php';
+
+// A session key that has since expired (or been removed from config.php) is
+// treated as logged out, even if the PHP session itself is still alive.
+if (!empty($_SESSION['private_access']) && !private_session_key_valid()) {
+    private_log('session_expired');
+    session_destroy();
+    $_SESSION = [];
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (hash_equals(PRIVATE_PASSWORD, $_POST['password'] ?? '')) {
+    $submitted = $_POST['password'] ?? '';
+    $matched   = private_match_key($submitted);
+
+    if ($matched !== null) {
         session_regenerate_id(true);
         $_SESSION['private_access'] = true;
+        $_SESSION['private_key']    = $matched;
+        private_log('login_success');
         header('Location: private.php');
     } else {
+        private_log('login_fail');
         header('Location: private.php?error=1');
     }
     exit;
 }
 
 if (isset($_GET['logout'])) {
+    private_log('logout');
     session_destroy();
     header('Location: private.php');
     exit;
@@ -35,15 +50,13 @@ if (isset($_GET['logout'])) {
 $authenticated = !empty($_SESSION['private_access']);
 $auth_error    = isset($_GET['error']);
 
-// Add private projects here - same shape as projects.js entries
-$private_projects = [
-  // [
-  //   'title'    => 'Client Project',
-  //   'category' => 'Production Design',
-  //   'year'     => '2024',
-  //   'cover'    => 'assets/images/projects/private-01.jpg',
-  // ],
-];
+// Every image/video referenced by a private project, used both to render the
+// grid and (in download.php) to check a requested file is actually one of these.
+$shown_images = [];
+foreach ($private_projects as $p) {
+    if (!empty($p['cover'])) $shown_images[] = $p['cover'];
+    foreach ($p['gallery'] ?? [] as $g) $shown_images[] = $g;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -61,11 +74,11 @@ $private_projects = [
 <body>
 
 <header class="site-header">
-  <a href="index.html" class="site-logo">Paolo Cagol</a>
+  <a href="/" class="site-logo">Paolo Cagol</a>
   <nav class="site-nav" id="site-nav">
-    <a href="work.html"  class="nav-link">Work</a>
-    <a href="about.html" class="nav-link">About</a>
-    <a href="about.html#contact" class="nav-link">Contact</a>
+    <a href="work"  class="nav-link">Work</a>
+    <a href="about" class="nav-link">About</a>
+    <a href="about#contact" class="nav-link">Contact</a>
     <a href="https://www.artstation.com/cagolpaolo" class="nav-link" target="_blank" rel="noopener">ArtStation</a>
     <a href="private.php" class="nav-link nav-private active">Portfolio ↗</a>
   </nav>
@@ -116,6 +129,7 @@ $private_projects = [
             <div class="work-item-overlay">
               <p class="work-item-title"><?= htmlspecialchars($p['title']) ?></p>
               <p class="work-item-meta"><?= htmlspecialchars($p['category']) ?> · <?= htmlspecialchars($p['year']) ?></p>
+              <a class="work-item-download" href="download.php?file=<?= urlencode($p['cover']) ?>">Download ↓</a>
             </div>
           </div>
         <?php endforeach; ?>
@@ -123,6 +137,13 @@ $private_projects = [
     <?php endif; ?>
   </div>
 </div>
+<script>
+  // Tell the server which private images were actually displayed to this
+  // visitor, so logs/activity.log can show "seen" counts per image.
+  navigator.sendBeacon('log.php', JSON.stringify({
+    images: <?= json_encode($shown_images) ?>
+  }));
+</script>
 <?php endif; ?>
 
 <footer class="site-footer">

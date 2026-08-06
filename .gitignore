@@ -13,5 +13,8 @@ Thumbs.db
 # Logs
 *.log
 
+# Server-only secrets (create from config.sample.php)
+config.php
+
 AGENTS.md
 BRIEF.md

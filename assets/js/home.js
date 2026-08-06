@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (imgA && slides.length) {
     setResponsiveImg(imgA, slides[0].src, HERO_SIZES);
-    heroLink.href = `project.html?id=${encodeURIComponent(slides[0].id)}`;
+    heroLink.href = `project?id=${encodeURIComponent(slides[0].id)}`;
 
     if (imgB && slides.length > 1) {
       const CIRC = 94.25; // 2*pi*15
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
         activeEl.classList.add('exit');
         inactiveEl.classList.add('active');
         [activeEl, inactiveEl] = [inactiveEl, activeEl];
-        heroLink.href = `project.html?id=${encodeURIComponent(slides[slideIdx].id)}`;
+        heroLink.href = `project?id=${encodeURIComponent(slides[slideIdx].id)}`;
         preloadSlide(slideIdx + 1);
         startTimer();
       }
@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   featured.forEach((p, i) => {
     const card = document.createElement('a');
-    card.href      = `project.html?id=${encodeURIComponent(p.id)}`;
+    card.href      = `project?id=${encodeURIComponent(p.id)}`;
     card.className = 'project-card reveal';
     card.style.transitionDelay = `${i * 0.08}s`;
 

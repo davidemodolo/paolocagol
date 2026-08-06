@@ -16,7 +16,7 @@ Two PHP files for production (contact form + private portfolio auth).
 | `about.html` | Bio, contact info, contact form |
 | `project.html` | Single project view (JS-driven via `?id=slug`) |
 | `private.html` | Password-protected portfolio (dev version, sessionStorage) |
-| `private.php` | Password-protected portfolio (production, PHP sessions) |
+| `private.php` | Password-protected portfolio (production, PHP sessions, per-key expiry, logging) |
 | `contact-send.php` | Contact form POST handler |
 
 ## Adding projects
@@ -39,16 +39,31 @@ If the homepage's **first featured project** (or its cover) changes, also update
 
 ## Local development
 
-Open with **VS Code Live Server** - no server needed.  
+For pages with no PHP (everything but `private.php`, `log.php`, `download.php`,
+`contact-send.php`), open with **VS Code Live Server** - no server needed.
 Private portfolio dev password: `demo` (change in `assets/js/private.js`).
+
+To run the PHP pages locally (needs PHP installed):
+
+```sh
+php -S localhost:8000 router.php
+```
+
+`router.php` mirrors the clean-URL behavior configured in `.htaccess` for
+production (Apache doesn't read `.htaccess` under `php -S`, so without it
+`/work` etc. would 404 locally even though it works once deployed).
 
 ## Deploy (Hetzner)
 
 1. Upload all files via FTP
 2. Set real email in `contact-send.php` (keep `From:` on the site's own domain for SPF/DMARC)
-3. Create `config.php` on the server with the private-portfolio password
-   (`<?php define('PRIVATE_PASSWORD', '...');` - it is blocked from HTTP access by `.htaccess`)
-4. Point the "Portfolio ↗" nav link to `private.php` in every page, and delete
+3. Copy `config.sample.php` to `config.php` on the server and fill in real access
+   codes (it is blocked from HTTP access by `.htaccess`, and from git by `.gitignore`)
+4. Add private client projects to `data/private-projects.php`
+5. Point the "Portfolio ↗" nav link to `private.php` in every page, and delete
    `private.html` + `assets/js/private.js` (they are the dev-only version with a public password)
-5. Replace placeholder images in `assets/images/`
-6. Update `og:url` / `og:image` in `index.html` if the domain is not paolocagol.com
+6. Replace placeholder images in `assets/images/`
+7. Update `og:url` / `og:image` in `index.html` if the domain is not paolocagol.com
+
+See [HOSTING-AND-ACCESS.md](HOSTING-AND-ACCESS.md) for full deploy steps, giving
+someone a time-limited access code, and reading the access/download logs.
