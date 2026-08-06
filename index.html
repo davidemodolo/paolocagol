@@ -18,7 +18,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap">
-  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=melodrama@400,500,600,700&display=block">
+  <!-- Melodrama's @font-face lives in style.css (weight 400 only, used by
+       .hero-title) - this preloads its font file directly so it's usually
+       ready before the font-display: optional decision point. -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin
+        href="https://cdn.fontshare.com/wf/VEUKFNC77KIIUSHNOWJWAF2K4XRJIN3O/QVM7H4UBRHRYAZVIJFG42NIFQOHEU4LT/RSPG5F452B5Q23RR6KSVIVZS3KHJF6UY.woff2">
   <!-- First hero slide = cover of the first featured project in projects.js; keep in sync -->
   <link rel="preload" as="image"
         imagesrcset="assets/images/derived/projects/1/_____KeyFrame_Hangar-480.webp 480w, assets/images/derived/projects/1/_____KeyFrame_Hangar-960.webp 960w, assets/images/derived/projects/1/_____KeyFrame_Hangar-1600.webp 1600w, assets/images/derived/projects/1/_____KeyFrame_Hangar-2560.webp 2560w"
@@ -28,7 +32,7 @@
 <body>
 
 <header class="site-header">
-  <a href="/" class="site-logo">Paolo Cagol</a>
+  <a href="." class="site-logo">Paolo Cagol</a>
   <nav class="site-nav" id="site-nav">
     <a href="work"   class="nav-link">Work</a>
     <a href="about"  class="nav-link">Info</a>

@@ -5,6 +5,23 @@
 /* Fonts are loaded via <link> tags in each page's <head> — an @import
    here would serialize the CSS → font-CSS → font-file request chain. */
 
+/* Melodrama (weight 400, the only weight used - see .hero-title) is
+   declared directly here instead of via Fontshare's <link> stylesheet:
+   that endpoint's `display` query param is silently ignored and always
+   emits font-display: swap, which is exactly the "loads in one font then
+   changes" flash this replaces. font-display: optional here means the
+   browser picks a font (custom or fallback) almost immediately and never
+   swaps mid-view. Paired with the <link rel="preload"> in index.html's
+   <head>. If Fontshare ever rotates this font's CDN token, refresh via:
+   curl -s "https://api.fontshare.com/v2/css?f[]=melodrama@400" | grep woff2 */
+@font-face {
+  font-family: 'Melodrama';
+  src: url('https://cdn.fontshare.com/wf/VEUKFNC77KIIUSHNOWJWAF2K4XRJIN3O/QVM7H4UBRHRYAZVIJFG42NIFQOHEU4LT/RSPG5F452B5Q23RR6KSVIVZS3KHJF6UY.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: optional;
+}
+
 /* ── Variables ────────────────────────────────── */
 :root {
   --bg:            #f4efe4;
