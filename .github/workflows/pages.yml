@@ -13,6 +13,13 @@ name: Deploy Pages
 # Clean URLs (e.g. "/work" instead of "/work.html") need no extra config:
 # GitHub Pages serves "foo.html" directly for a request to "/foo" out of
 # the box, so the flat file layout below just works.
+#
+# assets/images/projects/ (the full-res source PNGs/JPGs) is deliberately
+# left out: assets/js/main.js's imgTag()/setResponsiveImg() always point
+# <img> at the generated assets/images/derived/ WebP variants and only
+# fall back to the original file if a variant 404s. Shipping the ~650MB
+# of originals pushed the deploy artifact past what GitHub Pages'
+# deployment step could process before timing out.
 
 on:
   push:
@@ -34,9 +41,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build static site
         run: |
-          mkdir -p public
+          mkdir -p public/assets
           cp index.html work.html about.html project.html private.html public/
-          cp -r assets public/
+          rsync -a --exclude 'images/projects/' assets/ public/assets/
           sed -i 's/method="POST" action="contact-send.php"/method="GET" action="mailto:info@paolocagol.com"/' \
             public/about.html
           touch public/.nojekyll
