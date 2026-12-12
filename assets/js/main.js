@@ -11,11 +11,11 @@ function esc(str) {
    tools/generate-image-variants.sh produces WebP variants for every
    project image:
      assets/images/projects/1/Foo.png
-       -> assets/images/derived/projects/1/Foo-{480,960,1600,2560}.webp
+       -> assets/images/derived/projects/1/Foo-{480,960,1600,2560,3840}.webp
    These helpers build srcset markup from that convention. If a variant
    is missing (script not re-run after adding an image), the onerror
    fallback swaps back to the original file. */
-const IMG_WIDTHS = [480, 960, 1600, 2560];
+const IMG_WIDTHS = [480, 960, 1600, 2560, 3840];
 
 function isDerivable(src) {
   return /^assets\/images\/projects\/.+\.(png|jpe?g)$/i.test(src);

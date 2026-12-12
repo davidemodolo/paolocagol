@@ -669,6 +669,8 @@ ul { list-style: none; }
   transition: transform 0.45s ease, filter 0.35s ease;
   filter: brightness(0.9);
 }
+.work-item .work-cover { position: absolute; inset: 0; display: none; }
+.work-item .work-cover.is-shown { display: block; }
 .work-item:hover img {
   transform: scale(1.06);
   filter: brightness(0.38);
@@ -1026,6 +1028,14 @@ ul { list-style: none; }
   transition: color 0.15s;
 }
 .info-links a:hover { color: var(--text); }
+.info-clients {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.info-clients strong { color: var(--text); font-weight: 600; }
 .about-photo-wrap {
   position: sticky;
   top: calc(var(--nav-h) + 2rem);
@@ -1271,6 +1281,28 @@ ul { list-style: none; }
   opacity: 1;
   transform: none;
 }
+
+/* ── Back to top (project page) ── */
+.back-to-top {
+  position: fixed;
+  right: clamp(1rem, 2.5vw, 2rem);
+  bottom: clamp(1rem, 2.5vw, 2rem);
+  z-index: 50;
+  width: 3rem; height: 3rem;
+  border: 1px solid var(--border-light);
+  border-radius: 50%;
+  background: var(--bg-fade);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(0.5rem);
+  transition: opacity 0.25s, transform 0.25s, background 0.2s, color 0.2s;
+}
+.back-to-top.visible { opacity: 1; pointer-events: auto; transform: none; }
+.back-to-top:hover { background: var(--text); color: var(--bg); }
 
 /* ────────────────────────────────────────────────
    RESPONSIVE
