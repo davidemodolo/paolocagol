@@ -23,10 +23,10 @@
        ready before the font-display: optional decision point. -->
   <link rel="preload" as="font" type="font/woff2" crossorigin
         href="https://cdn.fontshare.com/wf/VEUKFNC77KIIUSHNOWJWAF2K4XRJIN3O/QVM7H4UBRHRYAZVIJFG42NIFQOHEU4LT/RSPG5F452B5Q23RR6KSVIVZS3KHJF6UY.woff2">
-  <!-- First hero slide = cover of the first featured project in projects.js; keep in sync -->
-  <link rel="preload" as="image"
-        imagesrcset="assets/images/derived/projects/1/_____KeyFrame_Hangar-480.webp 480w, assets/images/derived/projects/1/_____KeyFrame_Hangar-960.webp 960w, assets/images/derived/projects/1/_____KeyFrame_Hangar-1600.webp 1600w, assets/images/derived/projects/1/_____KeyFrame_Hangar-2560.webp 2560w"
-        imagesizes="100vw">
+  <!-- First hero slide = cover of the first featured project in projects.js; keep in sync.
+       Only the light 960px version: home.js shows it first, then swaps in the
+       full-resolution srcset (up to 4K) once loaded. -->
+  <link rel="preload" as="image" href="assets/images/derived/projects/1/01_KeyFrame_Hangar-960.webp">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -110,8 +110,8 @@
 <footer class="site-footer">
   <p class="footer-copy">© 2026 Paolo Cagol - All rights reserved</p>
   <div class="footer-links">
-    <a href="https://instagram.com/" class="footer-link" target="_blank" rel="noopener">Instagram</a>
-    <a href="https://linkedin.com/" class="footer-link" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://www.instagram.com/maxiorphy/" class="footer-link" target="_blank" rel="noopener">Instagram</a>
+    <a href="https://www.linkedin.com/in/paolo-cagol/" class="footer-link" target="_blank" rel="noopener">LinkedIn</a>
   </div>
 </footer>
 
