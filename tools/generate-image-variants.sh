@@ -24,8 +24,9 @@ QUALITY=82
 # line on the 16:9 tiles. Format: ffmpeg crop=w:h:x:y, measured on pure-black
 # rows. After changing an entry, delete that image's derived files to rebuild.
 declare -A CROP=(
-  ["assets/images/projects/7/CyberpunkNightclub-01.png"]="crop=iw:ih-354:0:177"   # 177px top + bottom
-  ["assets/images/projects/8/IGAthenaAgency1_1.png"]="crop=iw:ih-210:0:174"       # 174px top, 36px bottom
+  ["assets/images/projects/7/01_CyberpunkNightclub-01.png"]="crop=iw:ih-354:0:177"   # 177px top + bottom
+  ["assets/images/projects/8/01_IGAthenaAgency1_1.png"]="crop=iw:ih-210:0:174"       # 174px top, 36px bottom
+  ["assets/images/projects/2/01_MainHallPeople.jpg"]="crop=iw:ih-552:0:276"           # 276px top + bottom
 )
 
 find assets/images/projects -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) | sort | while read -r src; do
