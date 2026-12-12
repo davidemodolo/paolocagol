@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (countEl) countEl.textContent = String(visible).padStart(3, '0');
   }
 
+  const WORK_SIZES = '(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw';
+
   // Render all grid items
   projects.forEach(p => {
     const item = document.createElement('a');
@@ -18,9 +20,15 @@ document.addEventListener('DOMContentLoaded', () => {
     item.role      = 'listitem';
     item.dataset.tags = (p.tags || []).join(' ');
 
+    // Default cover, plus any per-filter covers (see filterCovers in
+    // projects.js) - only one is visible at a time, toggled by applyFilter.
+    const covers = [['', p.cover], ...Object.entries(p.filterCovers || {})].filter(([, src]) => src);
     item.innerHTML = `
-      ${p.cover
-        ? imgTag(p.cover, p.title, { sizes: '(max-width: 480px) 100vw, (max-width: 1024px) 50vw, 33vw' })
+      ${covers.length
+        ? covers.map(([tag, src]) => imgTag(src, p.title, {
+            sizes: WORK_SIZES,
+            className: 'work-cover' + (tag ? ' work-cover-alt' : ''),
+          }).replace('<img', `<img data-filter="${esc(tag)}"`)).join('')
         : `<div style="width:100%;height:100%;background:var(--bg2)"></div>`
       }
       <div class="work-item-overlay">
@@ -32,6 +40,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   updateCount(projects.length);
+  grid.querySelectorAll('.work-cover:not(.work-cover-alt)').forEach(img => img.classList.add('is-shown'));
 
   // Filter logic
   function applyFilter(tag) {
@@ -40,6 +49,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const show = tag === 'all' || item.dataset.tags.split(' ').includes(tag);
       item.classList.toggle('hidden', !show);
       if (show) visible++;
+      // Show the filter-specific cover if this project has one for `tag`.
+      const alt = item.querySelector(`.work-cover-alt[data-filter="${CSS.escape(tag)}"]`);
+      item.querySelectorAll('.work-cover').forEach(img => {
+        img.classList.toggle('is-shown', alt ? img === alt : !img.dataset.filter);
+      });
     });
     updateCount(visible);
     filterBar?.querySelectorAll('.filter-btn').forEach(btn => {

@@ -11,11 +11,14 @@
  *   year        - e.g. "2024"
  *   description - optional longer text (can be empty string "")
  *   cover       - path or URL to cover image
- *   gallery     - array of image paths/URLs shown in the detail page
+ *   gallery     - array of image paths/URLs shown in the detail page, in
+ *                 display order (the homepage card cycles the first ones too)
  *   artstation  - direct URL to the ArtStation project page (or "" if none)
  *   featured    - true = shown in homepage "Selected Work" section
  *   private     - true = only shown in the password-protected portfolio
  *   tags        - array of lowercase strings for work-page filtering
+ *   filterCovers - optional { tag: imagePath } - cover shown on the Work page
+ *                 while that filter is active (e.g. the HUD still for "hud")
  */
 
 window.PROJECTS = [
@@ -26,9 +29,6 @@ window.PROJECTS = [
     type: 'Film',
     year: '2025',
     description: '',
-    // 1-indexed positions into [cover, ...gallery] - the exact order to cycle
-    // through when this card is hovered on the homepage.
-    homeSlides: [1, 9, 8, 17],
     cover: 'assets/images/projects/1/_____KeyFrame_Hangar.png',
     gallery: [
       'assets/images/projects/1/BlockoutSketches.png',
@@ -65,10 +65,9 @@ window.PROJECTS = [
     id: 'project-02',
     title: 'The Fallenwood Inn',
     category: 'Environment Design',
-    type: 'Television',
+    type: 'Film',
     year: '2026',
     description: '',
-    homeSlides: [7, 10, 2, 16],
     cover: 'assets/images/projects/2/____ShotMainHall1.jpg',
     gallery: [
       'assets/images/projects/2/BarCounterCallout.jpg',
@@ -120,10 +119,9 @@ window.PROJECTS = [
     id: 'project-03',
     title: "June's Journey",
     category: 'Environment Design',
-    type: 'Film',
+    type: 'Videogame',
     year: '2023-2025',
     description: '',
-    homeSlides: [1, 6, 4],
     cover: 'assets/images/projects/3/____paolo-cagol-jj-colorconcept-post-1.jpg',
     gallery: [
       'assets/images/projects/3/paolo-cagol-jj-colorconcept-post-2.jpg',
@@ -141,10 +139,13 @@ window.PROJECTS = [
     id: 'project-04',
     title: 'Specter',
     category: 'Vehicle design',
-    type: 'Videogame',
+    type: 'Film',
     year: '2026',
     description: '',
     cover: 'assets/images/projects/4/____MoodShot2.jpg',
+    // Per-filter cover override on the Work page: when the "HUD" filter is
+    // active this project shows the HUD still instead of its usual cover.
+    filterCovers: { hud: 'assets/images/projects/4/HUD_CalculatingPath.png' },
     gallery: [
       'assets/images/projects/4/Front1.jpg',
       'assets/images/projects/4/Front2.jpg',
@@ -172,7 +173,7 @@ window.PROJECTS = [
     id: 'project-05',
     title: 'KE-3 Cargo Ship',
     category: 'Hardsurface vehicle design',
-    type: 'Preproduction',
+    type: 'Film',
     year: '2025',
     description: '',
     cover: 'assets/images/projects/5/___ShipFront_4K.png',
@@ -199,8 +200,8 @@ window.PROJECTS = [
     id: 'project-06',
     title: 'Spaceship Concept',
     category: 'Hardsurface vehicle design',
-    type: 'Preproduction',
-    year: 'TBD',
+    type: 'Film',
+    year: '2025',
     description: '',
     cover: 'assets/images/projects/6/SpaceshipPaolo_Shot2_4K.png',
     gallery: [
@@ -227,8 +228,8 @@ window.PROJECTS = [
     id: 'project-07',
     title: 'Cyberpunk Nightclub',
     category: 'Environment Design',
-    type: 'Preproduction',
-    year: 'TBD',
+    type: 'Videogame',
+    year: '2025',
     description: '',
     cover: 'assets/images/projects/7/CyberpunkNightclub-01.png',
     gallery: [
@@ -251,8 +252,8 @@ window.PROJECTS = [
     id: 'project-08',
     title: 'Athena Agency',
     category: 'Environment Design',
-    type: 'Preproduction',
-    year: 'TBD',
+    type: 'Videogame',
+    year: '2024',
     description: '',
     cover: 'assets/images/projects/8/IGAthenaAgency1_1.png',
     gallery: [

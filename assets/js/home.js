@@ -29,8 +29,27 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Progressive load: show the light 960px WebP straight away, then swap in
+  // the full srcset (up to 4K) once the browser has fetched it, so the
+  // carousel appears fast and sharpens instead of waiting on a 4K download.
+  function setHeroImg(el, src) {
+    if (!isDerivable(src)) { setResponsiveImg(el, src, HERO_SIZES); return; }
+    el.dataset.src = src;
+    el.removeAttribute('srcset');
+    el.onerror = () => { el.onerror = null; el.removeAttribute('srcset'); el.src = src; };
+    el.src = derivedPath(src, 960);
+    const full = new Image();
+    full.sizes  = HERO_SIZES;
+    full.srcset = srcsetFor(src);
+    full.onload = () => {
+      if (el.dataset.src !== src) return; // slide changed meanwhile
+      el.sizes  = HERO_SIZES;
+      el.srcset = srcsetFor(src);
+    };
+  }
+
   if (imgA && slides.length) {
-    setResponsiveImg(imgA, slides[0].src, HERO_SIZES);
+    setHeroImg(imgA, slides[0].src);
     heroLink.href = `project?id=${encodeURIComponent(slides[0].id)}`;
 
     if (imgB && slides.length > 1) {
@@ -68,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       function advanceSlide() {
         slideIdx = (slideIdx + 1) % slides.length;
-        setResponsiveImg(inactiveEl, slides[slideIdx].src, HERO_SIZES);
+        setHeroImg(inactiveEl, slides[slideIdx].src);
         // Snap inactive to start position (right) without triggering transition
         inactiveEl.style.transition = 'none';
         inactiveEl.classList.remove('exit');
@@ -117,14 +136,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // the same way the hero rotates through featured covers.
   const isStillImage = src => !/\.(mp4|webm|mov)$/i.test(src);
 
-  // The hero only ever crossfades between cover shots, which are all similarly
-  // composed keyframes - that's why it never looks jumpy. A project's raw
-  // gallery mixes those in with breakdowns/layouts/sketches, and crossfading
-  // into one of those reads as a jump cut no matter how gentle the timing is.
-  // Prefer only the hero-like shots for the hover cycle; fall back to the raw
-  // list if a project doesn't have enough of them.
-  const NOT_HERO_LIKE = /layout|blockout|breakdown|sketch|callout|orto|lookdev|exploration|thumbnail|floorplan/i;
-  const isHeroLike = src => !NOT_HERO_LIKE.test(src);
+  // How many images each card cycles through on hover. They follow the
+  // project's own order (cover first, then the gallery), so reordering a
+  // gallery in projects.js reorders the homepage card too.
+  const CARD_SLIDES = 4;
 
   featured.forEach((p, i) => {
     const card = document.createElement('a');
@@ -132,17 +147,10 @@ document.addEventListener('DOMContentLoaded', () => {
     card.className = 'project-card reveal';
     card.style.transitionDelay = `${i * 0.08}s`;
 
-    // homeSlides, when set, is an explicit curated order (1-indexed positions
-    // into [cover, ...gallery]) and takes over entirely - no auto-filtering.
-    const combined = [p.cover, ...(p.gallery || [])];
-    let slides;
-    if (Array.isArray(p.homeSlides) && p.homeSlides.length) {
-      slides = p.homeSlides.map(n => combined[n - 1]).filter(Boolean);
-    } else {
-      const stills  = combined.filter(Boolean).filter(isStillImage);
-      const curated = stills.filter(isHeroLike);
-      slides = (curated.length > 1 ? curated : stills).slice(0, 5);
-    }
+    const slides = [p.cover, ...(p.gallery || [])]
+      .filter(Boolean)
+      .filter(isStillImage)
+      .slice(0, CARD_SLIDES);
 
     card.innerHTML = `
       <div class="card-image">

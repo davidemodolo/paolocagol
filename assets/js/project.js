@@ -111,10 +111,10 @@ document.addEventListener('DOMContentLoaded', () => {
       lbVid.style.display = 'none';
       unloadLightboxVideo();
       lbImg.style.display = 'block';
-      // Serve the 2560px WebP; fall back to the original on error
+      // Serve the 4K (3840px) WebP; fall back to the original on error
       if (isDerivable(src)) {
         lbImg.onerror = () => { lbImg.onerror = null; lbImg.src = src; };
-        lbImg.src = derivedPath(src, 2560);
+        lbImg.src = derivedPath(src, 3840);
       } else {
         lbImg.onerror = null;
         lbImg.src = src;
@@ -196,6 +196,15 @@ document.addEventListener('DOMContentLoaded', () => {
     touchStartX = null;
     if (Math.abs(dx) > 50) (dx < 0 ? lbNext() : lbPrev());
   }, { passive: true });
+
+  // Back-to-top button: appears once the visitor has scrolled past the cover.
+  const toTop = document.getElementById('back-to-top');
+  if (toTop) {
+    const onScroll = () => toTop.classList.toggle('visible', window.scrollY > window.innerHeight * 0.8);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  }
 
   // Counter
   const counterEl = document.getElementById('project-counter');

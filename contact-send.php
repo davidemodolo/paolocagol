@@ -3,7 +3,7 @@
 // On success: redirects to about.html?sent=1
 // On failure: redirects to about.html?error=1
 
-$to = 'info@paolocagol.com'; // change to real address
+$to = 'info@paolocagol.com'; // domain alias, forwards to Paolo's own mailbox (set up at go-live)
 
 // strip_tags does NOT remove newlines - strip them explicitly so
 // user input can never inject extra mail headers via Subject.
